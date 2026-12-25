@@ -170,7 +170,7 @@ fieldset{border:0;min-width:0}
 [aria-invalid=true]{border-color:#ff8f78}
 .panne{border:1px solid #ff8f78;border-radius:10px;padding:12px 16px;color:#ffd3c9}
 form .knopf{max-width:none;justify-content:center;margin:0;min-height:62px;background:var(--metall);border:0;color:#000}
-form .knopf.zwei,.danke .knopf{background:none;border:1px solid var(--gold);color:#f2dc9b}
+form .knopf.zwei,.danke .zwei{background:none;border:1px solid var(--gold);color:#f2dc9b}
 form .knopf:disabled{opacity:.65;cursor:wait;transform:none}
 form small{color:#cbbd97;font-size:16px}
 .danke{text-align:center;padding:40px 10px;outline:0}
@@ -178,7 +178,13 @@ form small{color:#cbbd97;font-size:16px}
 .danke path{stroke-width:16}
 .danke h3{font-size:clamp(28px,3vw,42px);color:#ecd58f;overflow-wrap:anywhere}
 .danke p{margin:12px 0 26px}
-.danke .knopf{display:inline-flex}
+.danke .knopf{display:flex;margin:12px auto 0;max-width:340px;min-height:60px;justify-content:center}
+.danke .foto{background:var(--metall);border:0;color:#000}
+.danke .foto+.zwei{border:0;font-size:18px}
+.fotos{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid #5d4c25;border-radius:12px;background:#14110a;cursor:pointer}
+.fotos input{width:24px;height:24px;margin:1px 0 0;padding:0;flex:none;accent-color:#d9b75f}
+.fotos span{font-weight:400;font-size:16px;color:#cbbd97}
+.fotos b{display:block;font-size:18px;font-weight:600;color:#ecd58f}
 .js .danke>svg *{stroke-dasharray:1;animation:malen .6s ease-out both}
 .js .danke>svg path{animation-delay:.45s;animation-duration:.35s}
 @keyframes malen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -383,13 +389,14 @@ html:has(.recht:target){overflow:hidden}
 <label>E-Mail <i>(freiwillig)</i><input name="email" type="email" autocomplete="email" maxlength="120"><em class="fehler" data-f="email"></em></label>
 <label>Ort oder Bezirk <i>(freiwillig)</i><input name="ort" autocomplete="address-level2" maxlength="80"></label>
 <label class="voll">Ihre Nachricht<textarea name="text" required maxlength="2000" placeholder="Zum Beispiel: Keller, etwa 15 m², voll mit alten Möbeln"></textarea><em class="fehler" data-f="text"></em></label>
+<label class="voll fotos" data-nur="direkt"><input type="checkbox" name="fotos" value="ja"><span><b>Ich möchte Fotos dazu schicken</b>Nach dem Absenden öffnen Sie mit einem Tipp WhatsApp und schicken uns die Bilder dort.</span></label>
 <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
 <p class="voll panne" role="alert" hidden>Das hat leider nicht geklappt. Ihre Angaben sind noch da. Versuchen Sie es nochmal oder schicken Sie sie uns per WhatsApp.</p>
 <button class="knopf voll" type="submit" value="direkt" data-nur="direkt"><b>Anfrage absenden</b></button>
 <button class="knopf zwei voll" type="submit" value="wa"><svg aria-hidden="true"><use href="#s-chat"/></svg>In WhatsApp öffnen</button>
 <small class="voll">Wir nutzen Ihre Angaben nur, um Ihre Anfrage zu beantworten. Mehr dazu im <a href="#datenschutz">Datenschutz</a>.</small>
 </form>
-<div class="danke" tabindex="-1" hidden><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="91" pathLength="1"/><path d="M60 103L89 132L143 74" pathLength="1"/></svg><h3>Danke, <span></span>!</h3><p>Ihre Anfrage ist bei uns. Wir melden uns bei Ihnen.</p><button type="button" class="knopf zwei">Noch eine Anfrage</button></div>
+<div class="danke" tabindex="-1" hidden><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="91" pathLength="1"/><path d="M60 103L89 132L143 74" pathLength="1"/></svg><h3>Danke, <span></span>!</h3><p>Ihre Anfrage ist bei uns. Wir melden uns bei Ihnen.</p><a class="knopf foto" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#s-chat"/></svg>Jetzt Fotos schicken</a><button type="button" class="knopf zwei">Noch eine Anfrage</button></div>
 </div>
 </section>
 </main>
@@ -444,7 +451,7 @@ const ANGABEN = {
   adresse: "",   // z. B. "Musterstraße 1\n12345 Berlin"
   email:   "huskicseki5@gmail.com",   // z. B. "info@beispiel.de"
   zeiten:  "Montag bis Samstag\n8 bis 23 Uhr",   // z. B. "Mo bis Fr: 8 bis 18 Uhr\nSa: 9 bis 14 Uhr"
-  formular: ""   // Schlüssel von web3forms.com, damit Anfragen direkt per E-Mail ankommen
+  formular: "a91f2186-9c62-426d-aed9-c95601bcadfa"   // Schlüssel von web3forms.com, damit Anfragen direkt per E-Mail ankommen
 };
 /* ============================================================ */
 const WA = "491788363734";
@@ -491,12 +498,15 @@ form.addEventListener("submit", async e => {
   knopf.disabled = true; b.textContent = "Wird gesendet ..."; panne.hidden = true;
   const stopp = new AbortController(), uhr = setTimeout(() => stopp.abort(), 15000);
   try {
-    const mail = {access_key: SCHLUESSEL, subject: `Neue Anfrage: ${d.art} (${d.name})`, "Worum geht es": d.art, Name: d.name, Telefon: d.telefon, Ort: d.ort || "nicht angegeben", Nachricht: d.text, botcheck: !!d.botcheck};
+    const mail = {access_key: SCHLUESSEL, subject: `Neue Anfrage: ${d.art} (${d.name})`, "Worum geht es": d.art, Name: d.name, Telefon: d.telefon, Ort: d.ort || "nicht angegeben", Nachricht: d.text, Fotos: d.fotos ? "kommen per WhatsApp" : "keine", botcheck: !!d.botcheck};
     if (d.email) mail.email = d.email;   // damit man direkt antworten kann
     const a = await fetch("https://api.web3forms.com/submit", {method: "POST", headers: {"Content-Type": "application/json", Accept: "application/json"}, body: JSON.stringify(mail), signal: stopp.signal});
     const j = await a.json();
     if (!a.ok || !j.success) throw new Error("nicht gesendet");
     danke.querySelector("span").textContent = d.name.split(" ")[0];
+    const foto = danke.querySelector(".foto");
+    foto.hidden = !d.fotos;
+    foto.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(`Hallo, hier sind die Fotos zu meiner Anfrage (${d.art}). Mein Name ist ${d.name}.`);
     form.reset(); form.hidden = true; danke.hidden = false; danke.focus({preventScroll: true});
     danke.scrollIntoView({block: "center", behavior: "smooth"});
   } catch { panne.hidden = false; }
